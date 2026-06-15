@@ -1,0 +1,93 @@
+[
+  {
+    "id": "S001",
+    "channel": "incidents",
+    "question": "Why was the v2.3.1 release delayed last Thursday?",
+    "answer": "The release was blocked by PROJ-089. During staging smoke tests, the auth-service regression introduced in commit a3f2d91 caused JWT tokens to expire 10x faster than expected (10 minutes instead of 24 hours). The fix (commit b7c1e44) was deployed Friday morning and the release proceeded at 14:00 UTC.",
+    "tags": ["release", "auth-service", "regression"]
+  },
+  {
+    "id": "S002",
+    "channel": "on-call",
+    "question": "What caused the production incident on June 2nd?",
+    "answer": "Root cause was a memory leak in notification-service v1.8.0. The leak was introduced by PR #312 which changed the Redis connection pooling strategy. Under load, connections were not being returned to the pool, causing OOM on the notification pods. Fixed in v1.8.1 (PR #318). Post-mortem in Confluence: INC-2026-006.",
+    "tags": ["incident", "notification-service", "memory-leak"]
+  },
+  {
+    "id": "S003",
+    "channel": "engineering",
+    "question": "Who owns the payments-service and who should I page for urgent issues?",
+    "answer": "The payments-service is owned by the Payments Platform team. Primary owner is Sarah Chen (sarah.chen@acme.internal). For urgent production issues page @payments-oncall in PagerDuty. Secondary contact is James Okonkwo for infrastructure-level issues. See OWNERS.md in the payments-service repo for the full escalation path.",
+    "tags": ["ownership", "payments-service", "oncall"]
+  },
+  {
+    "id": "S004",
+    "channel": "architecture",
+    "question": "Why was Redis chosen over Memcached for session storage?",
+    "answer": "Documented in ADR-003 (June 2025). Key reasons: (1) Redis persistence via RDB snapshots means sessions survive pod restarts, (2) Redis supports TTL per-key natively which aligns with our JWT expiry model, (3) Redis Cluster was already in use for rate-limiting so operational overhead is shared. Memcached lacks persistence and per-key TTL semantics.",
+    "tags": ["decision", "redis", "session-storage", "ADR-003"]
+  },
+  {
+    "id": "S005",
+    "channel": "project",
+    "question": "What is blocking the Q3 mobile SSO milestone?",
+    "answer": "The mobile SSO milestone (PM-Q3-04) is blocked on PROJ-112 — the auth-service needs to expose an OAuth 2.0 PKCE endpoint. That ticket is assigned to Priya Nair and is currently in review. ETA is end of sprint (June 20). Mobile team cannot begin integration testing until that API is stable.",
+    "tags": ["blocker", "sso", "mobile", "auth-service"]
+  },
+  {
+    "id": "S006",
+    "channel": "on-call",
+    "question": "Why did the checkout latency spike on May 28th between 09:00 and 10:30 UTC?",
+    "answer": "The latency spike was caused by a database index missing on the orders table after the migration in PROJ-101. The migration script (run at 08:55 UTC) added a new column but dropped the composite index on (user_id, created_at). Query times jumped from 8ms to 1.4s. Ravi Mehta added the index at 10:22 UTC. The migration script has since been corrected in PR #341.",
+    "tags": ["incident", "latency", "database", "payments-service"]
+  },
+  {
+    "id": "S007",
+    "channel": "engineering",
+    "question": "What is the data retention policy for user activity logs?",
+    "answer": "User activity logs are retained for 90 days in hot storage (Elasticsearch) and then archived to S3 cold storage for 2 years per our compliance policy (see COMPLIANCE-001). PII fields are masked at write time using the log-scrubber middleware. Legal hold requests can extend retention — contact the data-governance team.",
+    "tags": ["policy", "logging", "compliance", "data-retention"]
+  },
+  {
+    "id": "S008",
+    "channel": "architecture",
+    "question": "Why did we migrate from a monolith to microservices in 2024?",
+    "answer": "Documented in ADR-001 (Jan 2024). The monolith had reached ~800K LOC and a single deployment took 45 minutes. Three pain points drove the decision: (1) a bug in billing caused downtime for unrelated features, (2) the payments team needed to deploy 8x per day but was blocked by shared release cycles, (3) horizontal scaling was all-or-nothing. The migration was phased: payments and auth were extracted first (highest blast radius), followed by notifications. Full migration completed Q3 2024.",
+    "tags": ["decision", "architecture", "microservices", "ADR-001"]
+  },
+  {
+    "id": "S009",
+    "channel": "incidents",
+    "question": "Why did payments-service show elevated 401 errors for about 30 minutes on May 30?",
+    "answer": "Root cause was upstream — not a payments-service bug. auth-service v2.3.0 had a JWT TTL regression (PROJ-089) where tokens expired after 10 minutes instead of 24 hours. payments-service validates every inbound request by calling auth-service; when customer tokens expired after 10 minutes, auth returned 401s and payments propagated them. The error window was 13:32–14:00 UTC (~28 minutes). No payments data was lost — only transient auth failures. The issue resolved automatically once auth-service hotfix v2.3.1 (commit b7c1e44) was deployed at 14:00 UTC. See PROJ-167 for the full incident record. Payments added a defensive token-refresh retry in commit f6a7b8c9 to handle similar upstream issues in future.",
+    "tags": ["incident", "payments-service", "auth-service", "PROJ-089", "PROJ-167"]
+  },
+  {
+    "id": "S010",
+    "channel": "engineering",
+    "question": "What is causing search-service crawl failures this week and when will it be fixed?",
+    "answer": "The search crawler is hitting the API gateway rate limit (PROJ-158). The rate limit is 1000 req/min per authenticated client, set when Redis-backed rate limiting was implemented across all public endpoints in PROJ-072. The crawl process sends ~2400 req/min during peak windows, causing the gateway to return 429s and the crawl to fail silently, leaving the search index stale. As an interim fix, Ana Lima shifted crawl windows to 01:00–05:00 UTC off-peak (commit a1b2c3d4, June 11). The permanent fix — a service-to-service rate limit exception at the gateway — is tracked in PROJ-158. ETA: next sprint. Owned by Ana Lima.",
+    "tags": ["blocker", "search-service", "rate-limiting", "PROJ-158", "PROJ-072"]
+  },
+  {
+    "id": "S011",
+    "channel": "compliance",
+    "question": "How do we handle a GDPR right-to-erasure request today, and how long does it take?",
+    "answer": "Current state (June 2026): the automated GDPR deletion API (PROJ-162) is not yet in production. Until it ships (ETA June 30), the process is: (1) User submits request to privacy@acme.internal; (2) Data governance team acknowledges within 3 business days; (3) DBA manually deletes PII from auth_db, notif_db, and Elasticsearch activity logs; (4) payments_db PII fields are scrubbed but transaction records with amounts/IDs are retained for the 7-year financial hold per COMPLIANCE-001; (5) Full process takes 5–10 business days manually. Legal deadline is 30 days from request. Note: user activity logs in Elasticsearch are masked at write time (PROJ-085) so no raw PII exists there — only masked tokens. PROJ-162 completion is a blocker for the SOC2 Type II audit in September.",
+    "tags": ["compliance", "GDPR", "data-deletion", "PROJ-162", "COMPLIANCE-001"]
+  },
+  {
+    "id": "S012",
+    "channel": "on-call",
+    "question": "What happens if Redis Cluster goes down, and who do we page?",
+    "answer": "Redis Cluster is a critical dependency for two services simultaneously — auth-service (session storage, per ADR-003) and notification-service (async job queue). If it goes down: (1) auth-service cannot resolve user sessions and returns 503s on all authenticated routes; (2) every service that validates JWTs via auth-service (payments, notification, api-gateway) begins returning 401s or 503s — full blast radius; (3) notification-service loses its job queue and all pending email/push jobs are dropped unless the workers retry. Page BOTH @auth-oncall (Liam Torres, primary this week) AND @platform-oncall (James Okonkwo) simultaneously. Redis Cluster itself is owned by the platform team. Note: PROJ-160 has a planned node replacement maintenance window in July 2026 for node r3 — during that window Redis will have a brief (~30s) failover per shard, which is handled by replication and should not cause data loss.",
+    "tags": ["incident", "redis", "auth-service", "notification-service", "PROJ-160", "ADR-003"]
+  },
+  {
+    "id": "S013",
+    "channel": "engineering",
+    "question": "Who is on-call for data-pipeline right now and what is the current open issue?",
+    "answer": "Ravi Mehta is primary on-call for data-pipeline this week (June 9–15), with Keiko Tanaka as secondary. The current resolved-but-monitoring issue is PROJ-155: throughput dropped ~40% from June 10–12 because the Airflow DAG used a hardcoded date prefix in the S3 glob pattern. When the date rolled over to 2026/06/10, the DAG continued looking at the old path and stopped picking up new records. Fixed in commit e5f6a7b8 by switching to a dynamic date calculation. Throughput recovering — monitor the Grafana data-pipeline dashboard for 48 hours after any midnight date rollover. Ravi Mehta is also tracking the PostgreSQL 16 upgrade for payments_db (PROJ-098, Q3 2026) which the data-pipeline reads from via a read-only replica.",
+    "tags": ["data-pipeline", "PROJ-155", "oncall", "Ravi Mehta"]
+  }
+]

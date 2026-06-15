@@ -1,0 +1,202 @@
+[
+  {
+    "hash": "a3f2d91cc8e4b23a1d5f90c2e7b84d3f19a0c561",
+    "message": "fix: correct JWT TTL unit from seconds to milliseconds in token_factory",
+    "author": "Liam Torres",
+    "date": "2026-05-29",
+    "service": "auth-service",
+    "files_changed": ["src/token_factory.py", "tests/test_token_factory.py"]
+  },
+  {
+    "hash": "b7c1e44d20f3a8c91e5b76d04f2a9e83c15d780f",
+    "message": "hotfix: restore correct JWT expiry — 24h not 10min (closes PROJ-089)",
+    "author": "Liam Torres",
+    "date": "2026-05-30",
+    "service": "auth-service",
+    "files_changed": ["src/token_factory.py", "config/auth_config.yaml"]
+  },
+  {
+    "hash": "c9d2e55f41a0b7e83c6d2f95a3b0e74d26e8912a",
+    "message": "feat: add OAuth 2.0 PKCE authorization endpoint (PROJ-112)",
+    "author": "Priya Nair",
+    "date": "2026-06-10",
+    "service": "auth-service",
+    "files_changed": ["src/oauth/pkce.py", "src/routes/oauth.py", "tests/test_pkce.py"]
+  },
+  {
+    "hash": "d4e3f66052b1c8f94d7e3a06b4c1f85e37f9023b",
+    "message": "chore: migrate session storage from in-memory to Redis cluster (ADR-003, PROJ-060)",
+    "author": "Liam Torres",
+    "date": "2026-06-01",
+    "service": "auth-service",
+    "files_changed": ["src/session/store.py", "src/session/redis_backend.py", "config/redis.yaml"]
+  },
+  {
+    "hash": "e5f4a77163c2d9a05e8f4b17c5d2a96f48a0134c",
+    "message": "fix: return Redis connections to pool on exception path (closes PROJ-122)",
+    "author": "James Okonkwo",
+    "date": "2026-06-02",
+    "service": "notification-service",
+    "files_changed": ["src/redis_client.py", "src/notification_sender.py"]
+  },
+  {
+    "hash": "f6a5b88274d3e0b16f9a5c28d6e3b07a59b1245d",
+    "message": "release: notification-service v1.8.1 — memory leak fix",
+    "author": "James Okonkwo",
+    "date": "2026-06-02",
+    "service": "notification-service",
+    "files_changed": ["CHANGELOG.md", "VERSION"]
+  },
+  {
+    "hash": "07b6c99385e4f1c27a0b6d39e7f4c18b60c2356e",
+    "message": "fix: restore composite index on orders(user_id, created_at) dropped by migration (PROJ-101)",
+    "author": "Ravi Mehta",
+    "date": "2026-05-28",
+    "service": "payments-service",
+    "files_changed": ["migrations/0041_add_discount_code.sql", "migrations/0042_restore_orders_index.sql"]
+  },
+  {
+    "hash": "18c7d00496f5a2d38b1c7e40f8a5d29c71d3467f",
+    "message": "feat: implement PII log masking middleware (PROJ-085)",
+    "author": "Keiko Tanaka",
+    "date": "2026-05-15",
+    "service": "platform",
+    "files_changed": ["src/middleware/log_scrubber.py", "tests/test_log_scrubber.py", "docs/COMPLIANCE.md"]
+  },
+  {
+    "hash": "29d8e11507a6b3e49c2d8f51a9b6e30d82e4578a",
+    "message": "feat: add Redis-backed rate limiting to API gateway (PROJ-072)",
+    "author": "Ana Lima",
+    "date": "2026-04-20",
+    "service": "platform",
+    "files_changed": ["gateway/rate_limiter.py", "gateway/config.yaml", "tests/test_rate_limiter.py"]
+  },
+  {
+    "hash": "30e9f22618b7c4f50d3e9a62b0c7f41e93f5689b",
+    "message": "feat: add OpenTelemetry tracing to auth-service (PROJ-130)",
+    "author": "Ana Lima",
+    "date": "2026-06-05",
+    "service": "auth-service",
+    "files_changed": ["src/telemetry.py", "src/main.py", "requirements.txt"]
+  },
+  {
+    "hash": "41f0a33729c8d5a61e4f0b73c1d8a52f04a6790c",
+    "message": "chore: extract auth-service from monolith — phase 1 of ADR-001 (PROJ-055)",
+    "author": "Sarah Chen",
+    "date": "2024-01-15",
+    "service": "auth-service",
+    "files_changed": ["src/", "Dockerfile", "k8s/auth-service.yaml", "OWNERS.md"]
+  },
+  {
+    "hash": "52a1b44830d9e6b72f5a1c84d2e9b63a15b7801d",
+    "message": "chore: extract payments-service from monolith — phase 1 of ADR-001 (PROJ-055)",
+    "author": "Sarah Chen",
+    "date": "2024-02-01",
+    "service": "payments-service",
+    "files_changed": ["src/", "Dockerfile", "k8s/payments-service.yaml", "OWNERS.md"]
+  },
+  {
+    "hash": "63b2c55941e0f7c83a6b2d95e3f0c74b26c8912e",
+    "message": "fix: notification-service connection pool regression introduced in PR #312",
+    "author": "James Okonkwo",
+    "date": "2026-06-02",
+    "service": "notification-service",
+    "files_changed": ["src/redis_client.py"]
+  },
+  {
+    "hash": "74c3d66052f1a8d94b7c3e06f4a1d85c37d9023f",
+    "message": "feat: Prometheus alert rule for Redis pool saturation (PROJ-133)",
+    "author": "James Okonkwo",
+    "date": "2026-06-08",
+    "service": "notification-service",
+    "files_changed": ["monitoring/alerts/redis_pool.yaml"]
+  },
+  {
+    "hash": "85d4e77163a2b9e05c8d4f17a5e2b96d48e0134a",
+    "message": "docs: add post-mortem INC-2026-006 for notification service OOM",
+    "author": "James Okonkwo",
+    "date": "2026-06-03",
+    "service": "notification-service",
+    "files_changed": ["docs/post-mortems/INC-2026-006.md"]
+  },
+  {
+    "hash": "96e5f88274c3c0b16a9b5d28c6f3c07b59b1245c",
+    "message": "feat: audit log service schema and write interceptors (PROJ-115)",
+    "author": "Keiko Tanaka",
+    "date": "2026-06-09",
+    "service": "platform",
+    "files_changed": ["src/audit/schema.sql", "src/audit/interceptor.py", "docs/COMPLIANCE.md"]
+  },
+  {
+    "hash": "07f6c99385d4e1c27b0a6e39d7a4d18c60c2356d",
+    "message": "chore: upgrade base Docker images to Python 3.11 across all services",
+    "author": "Ana Lima",
+    "date": "2026-05-10",
+    "service": "platform",
+    "files_changed": ["auth-service/Dockerfile", "payments-service/Dockerfile", "notification-service/Dockerfile"]
+  },
+  {
+    "hash": "18a7d00496e5b2d38c1a7f40e8b5d29d71d3467e",
+    "message": "test: add load test for notification-service under 10k concurrent connections",
+    "author": "James Okonkwo",
+    "date": "2026-06-04",
+    "service": "notification-service",
+    "files_changed": ["tests/load/test_notification_load.py"]
+  },
+  {
+    "hash": "29e8e11507b6c3e49d2a8e51b9c6e30e82e4578b",
+    "message": "chore: add OWNERS.md with escalation path for payments-service",
+    "author": "Sarah Chen",
+    "date": "2026-05-01",
+    "service": "payments-service",
+    "files_changed": ["OWNERS.md"]
+  },
+  {
+    "hash": "30f9f22618c7d4f50e3f9b62c0d7f41f93f5689c",
+    "message": "chore: PostgreSQL 16 compatibility testing for payments-service (PROJ-098)",
+    "author": "Ravi Mehta",
+    "date": "2026-06-07",
+    "service": "payments-service",
+    "files_changed": ["tests/db/test_pg16_compat.py", "docs/DB_UPGRADE.md"]
+  },
+  {
+    "hash": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4",
+    "message": "fix: use dynamic date prefix in S3 glob pattern to fix date-rollover throughput drop (PROJ-155)",
+    "author": "Ravi Mehta",
+    "date": "2026-06-12",
+    "service": "data-pipeline",
+    "files_changed": ["dags/ingest_dag.py", "config/s3_paths.yaml", "tests/test_ingest_dag.py"]
+  },
+  {
+    "hash": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5",
+    "message": "feat: add token-refresh retry on 401 from auth-service to prevent cascading failures (PROJ-167)",
+    "author": "Sarah Chen",
+    "date": "2026-05-31",
+    "service": "payments-service",
+    "files_changed": ["src/middleware/auth_validator.py", "tests/test_auth_validator.py"]
+  },
+  {
+    "hash": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+    "message": "chore: shift search crawler schedule to 01:00-05:00 UTC off-peak to avoid gateway rate limits (PROJ-158)",
+    "author": "Ana Lima",
+    "date": "2026-06-11",
+    "service": "search-service",
+    "files_changed": ["crawler/schedule.yaml", "crawler/config.py"]
+  },
+  {
+    "hash": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+    "message": "feat: GDPR deletion cascade for auth_db and notif_db — staging complete (PROJ-162)",
+    "author": "Keiko Tanaka",
+    "date": "2026-06-13",
+    "service": "platform",
+    "files_changed": ["src/gdpr/deletion_service.py", "src/gdpr/cascade.py", "src/gdpr/exemptions.py", "tests/test_gdpr_deletion.py"]
+  },
+  {
+    "hash": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
+    "message": "chore: Redis Cluster health check automation and elevated I/O alert for node r3 (PROJ-160)",
+    "author": "James Okonkwo",
+    "date": "2026-06-10",
+    "service": "platform",
+    "files_changed": ["monitoring/redis_health.py", "monitoring/alerts/redis_cluster.yaml", "docs/runbooks/redis_node_replacement.md"]
+  }
+]

@@ -1,0 +1,269 @@
+[
+  {
+    "id": "PROJ-089",
+    "title": "JWT token expiry regression in auth-service v2.3.0",
+    "status": "closed",
+    "priority": "critical",
+    "owner": "Liam Torres",
+    "service": "auth-service",
+    "description": "JWT tokens are expiring after 10 minutes instead of the configured 24 hours. Introduced in commit a3f2d91 where the token TTL constant was accidentally set in seconds rather than milliseconds. Blocks v2.3.1 release.",
+    "comments": [
+      "Liam Torres: Identified root cause — unit conversion bug in token_factory.py line 47",
+      "Sarah Chen: Fix verified in staging, deploying hotfix commit b7c1e44",
+      "Release Manager: v2.3.1 release unblocked, shipping Friday 14:00 UTC"
+    ]
+  },
+  {
+    "id": "PROJ-101",
+    "title": "Migration script drops composite index on orders table",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Ravi Mehta",
+    "service": "payments-service",
+    "description": "The migration adding the discount_code column dropped the composite index (user_id, created_at) on the orders table. This caused checkout query latency to spike from 8ms to 1.4s on May 28. Index was restored manually; migration script corrected in PR #341.",
+    "comments": [
+      "Ravi Mehta: Restored index at 10:22 UTC, latency back to normal",
+      "DBA: PR #341 reviewed and merged — migration script now idempotent"
+    ]
+  },
+  {
+    "id": "PROJ-112",
+    "title": "Add OAuth 2.0 PKCE endpoint to auth-service",
+    "status": "in_review",
+    "priority": "high",
+    "owner": "Priya Nair",
+    "service": "auth-service",
+    "description": "Mobile clients require a PKCE-compliant OAuth 2.0 authorization endpoint for the Q3 SSO milestone. Implementation complete per RFC 7636. Currently in code review — pending security team sign-off.",
+    "comments": [
+      "Priya Nair: Implementation done, PR #355 open for review",
+      "Security Team: Reviewing PKCE verifier entropy requirements",
+      "Mobile Lead: Blocked on this for integration testing — ETA June 20"
+    ]
+  },
+  {
+    "id": "PROJ-122",
+    "title": "Notification service OOM under high load",
+    "status": "closed",
+    "priority": "critical",
+    "owner": "James Okonkwo",
+    "service": "notification-service",
+    "description": "Redis connection pool exhaustion in notification-service v1.8.0 causes OOM on pods under high load. Introduced in PR #312 which changed pooling strategy. Fixed in v1.8.1 (PR #318).",
+    "comments": [
+      "James Okonkwo: Root cause identified — connections not returned to pool on error path",
+      "SRE: Rolled back to v1.7.2 temporarily, deploying v1.8.1 at 16:00",
+      "Post-mortem: INC-2026-006 written and actioned"
+    ]
+  },
+  {
+    "id": "PROJ-130",
+    "title": "Implement distributed tracing across all services",
+    "status": "in_progress",
+    "priority": "medium",
+    "owner": "Ana Lima",
+    "service": "platform",
+    "description": "Add OpenTelemetry instrumentation across auth-service, payments-service, and notification-service. Enables end-to-end latency attribution for incident diagnosis.",
+    "comments": [
+      "Ana Lima: auth-service and payments-service instrumented, notification-service in progress",
+      "SRE: Jaeger backend configured in staging, production rollout pending"
+    ]
+  },
+  {
+    "id": "PROJ-098",
+    "title": "Upgrade PostgreSQL from 14 to 16 for payments-service",
+    "status": "planned",
+    "priority": "medium",
+    "owner": "Ravi Mehta",
+    "service": "payments-service",
+    "description": "PostgreSQL 14 EOL is November 2025. Upgrade to PostgreSQL 16 for improved query planner and logical replication features. Requires maintenance window. Scheduled for Q3.",
+    "comments": [
+      "Ravi Mehta: Tested in staging — all migrations compatible",
+      "DBA: Estimated 20-minute maintenance window required"
+    ]
+  },
+  {
+    "id": "INC-2026-006",
+    "title": "Post-mortem: Notification service outage June 2",
+    "status": "closed",
+    "priority": "high",
+    "owner": "James Okonkwo",
+    "service": "notification-service",
+    "description": "Timeline: 09:14 UTC — alerts fire for notification pod OOM. 09:20 — on-call paged. 09:45 — root cause identified (PR #312 connection pool regression). 10:00 — rollback to v1.7.2 complete. 10:30 — v1.8.1 deployed. Duration: 76 minutes. Impact: ~3% of email notifications delayed. Action items: add connection pool saturation alert, require load tests for pooling changes.",
+    "comments": [
+      "James Okonkwo: Action items assigned and tracked in PROJ-133",
+      "VP Eng: Reviewed and signed off on post-mortem"
+    ]
+  },
+  {
+    "id": "PROJ-085",
+    "title": "Implement PII log masking middleware",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Keiko Tanaka",
+    "service": "platform",
+    "description": "Per compliance requirement COMPLIANCE-001, all logs must have PII fields masked at write time. Implemented log-scrubber middleware that redacts email, phone, and credit card patterns using regex before log emission.",
+    "comments": [
+      "Keiko Tanaka: Deployed to all services as of May 15",
+      "Compliance: COMPLIANCE-001 requirement verified satisfied"
+    ]
+  },
+  {
+    "id": "PROJ-055",
+    "title": "Migrate auth and payments services from monolith",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Sarah Chen",
+    "service": "platform",
+    "description": "Phase 1 of the monolith decomposition (ADR-001). Extract auth-service and payments-service as independent deployable units with their own databases. Completed Q1 2024.",
+    "comments": [
+      "Sarah Chen: Both services running independently since March 1, 2024",
+      "Platform: Traffic cutover completed with zero downtime using feature flags"
+    ]
+  },
+  {
+    "id": "PROJ-060",
+    "title": "Adopt Redis for session storage (replaces in-memory sessions)",
+    "status": "closed",
+    "priority": "medium",
+    "owner": "Liam Torres",
+    "service": "auth-service",
+    "description": "Per ADR-003, replaced in-memory session storage with Redis. Enables horizontal scaling of auth-service pods. Sessions survive pod restarts. Per-key TTL set to match JWT expiry. Redis Cluster already deployed for rate-limiting.",
+    "comments": [
+      "Liam Torres: Deployed June 2025, zero regressions in production"
+    ]
+  },
+  {
+    "id": "PROJ-133",
+    "title": "Add Redis connection pool saturation alert",
+    "status": "in_progress",
+    "priority": "medium",
+    "owner": "James Okonkwo",
+    "service": "notification-service",
+    "description": "Action item from INC-2026-006 post-mortem. Add Prometheus alert for Redis connection pool utilization > 80% sustained for 2 minutes.",
+    "comments": [
+      "James Okonkwo: Alert rule written, deploying to production next sprint"
+    ]
+  },
+  {
+    "id": "PROJ-144",
+    "title": "Mobile app deeplink support requires auth-service PKCE",
+    "status": "blocked",
+    "priority": "high",
+    "owner": "Mobile Team",
+    "service": "mobile",
+    "description": "Mobile deeplink authentication flow is blocked on PROJ-112. Cannot proceed with integration testing until PKCE endpoint is available and security-reviewed.",
+    "comments": [
+      "Mobile Lead: All mobile integration tests paused pending PROJ-112 completion"
+    ]
+  },
+  {
+    "id": "PROJ-150",
+    "title": "Q3 Mobile SSO milestone — PM-Q3-04",
+    "status": "blocked",
+    "priority": "high",
+    "owner": "Priya Nair",
+    "service": "mobile",
+    "description": "Q3 OKR milestone requiring SSO login from mobile apps. Depends on PROJ-112 (PKCE endpoint) and PROJ-144 (deeplink support). Target completion: June 30.",
+    "comments": [
+      "PM: Milestone at risk if PROJ-112 misses June 20 target",
+      "Priya Nair: PROJ-112 on track for June 20"
+    ]
+  },
+  {
+    "id": "PROJ-072",
+    "title": "Add rate limiting to all public API endpoints",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Ana Lima",
+    "service": "platform",
+    "description": "Implemented Redis-backed rate limiting (token bucket algorithm) at the API gateway layer. Limits: 1000 req/min per authenticated user, 100 req/min for unauthenticated. Deployed Q2 2025.",
+    "comments": [
+      "Ana Lima: Rate limiter live, no abuse incidents since deployment"
+    ]
+  },
+  {
+    "id": "PROJ-115",
+    "title": "Audit log service for compliance",
+    "status": "in_progress",
+    "priority": "medium",
+    "owner": "Keiko Tanaka",
+    "service": "platform",
+    "description": "Build immutable audit log service for all write operations on sensitive resources (payments, user accounts). Required by SOC2 Type II audit. Uses append-only PostgreSQL table with WAL archiving. See ADR-005 and COMPLIANCE-001.",
+    "comments": [
+      "Keiko Tanaka: Schema designed, implementing write interceptors",
+      "Compliance: Required before SOC2 audit in September",
+      "Legal: Blockers PROJ-115 and PROJ-162 must both be complete before SOC2 audit"
+    ]
+  },
+  {
+    "id": "PROJ-155",
+    "title": "Data-pipeline throughput degradation — S3 path glob bug at date rollover",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Ravi Mehta",
+    "service": "data-pipeline",
+    "description": "Pipeline throughput dropped ~40% starting June 10 00:00 UTC. Root cause: the Airflow DAG ingestion task used a hardcoded date prefix (s3://acme-data/events/2026/06/09/) instead of a dynamically generated date. After the date rolled over to June 10, the DAG continued reading from the old path and found no new records. All upstream producers (payments-service writes, auth events) kept writing to the new 2026/06/10/ partition correctly — data was safe, just not being processed. Fix: updated ingest_dag.py to compute date prefix from `execution_date` parameter.",
+    "comments": [
+      "Ravi Mehta: Fixed in commit e5f6a7b8 on June 12, throughput recovering",
+      "SRE: Grafana shows pipeline backlog clearing, monitoring for 48 hours",
+      "Data Eng: Added regression test to verify dynamic date path generation"
+    ]
+  },
+  {
+    "id": "PROJ-158",
+    "title": "Search-service crawl rate exceeds API gateway limit — 429 errors",
+    "status": "in_progress",
+    "priority": "high",
+    "owner": "Ana Lima",
+    "service": "search-service",
+    "description": "Search crawler sends ~2400 req/min during peak windows, exceeding the 1000 req/min per-client rate limit enforced at the API gateway (PROJ-072). Gateway returns HTTP 429s to the crawler, causing crawl failures and a stale search index. Rate limit was set to prevent API abuse from external clients but now impacts internal service-to-service traffic. Two solutions being evaluated: (1) add a service-account bypass at the gateway for internal crawlers; (2) implement a dedicated search crawl queue with server-side rate control.",
+    "comments": [
+      "Ana Lima: Interim fix — shifted crawl windows to 01:00–05:00 UTC off-peak (commit a1b2c3d4)",
+      "Search Team: Index staleness acceptable short-term, permanent fix needed within 2 sprints",
+      "Platform: Service-account exception design in progress"
+    ]
+  },
+  {
+    "id": "PROJ-160",
+    "title": "Redis Cluster node r3 — planned replacement maintenance window",
+    "status": "planned",
+    "priority": "medium",
+    "owner": "James Okonkwo",
+    "service": "platform",
+    "description": "Redis Cluster node r3 shows elevated disk I/O (p99 write latency 18ms vs. 3ms baseline) and memory fragmentation ratio 2.1 (healthy is <1.5). Requires node replacement via rolling restart. Cluster has 3 primary + 3 replica nodes; replacing r3 causes a ~30s failover for the shards it owns. auth-service and notification-service both depend on Redis Cluster. Sessions will be maintained by the replica taking over; no data loss expected. See service_catalog.md for full blast radius if Redis goes down unexpectedly.",
+    "comments": [
+      "James Okonkwo: Cluster health check complete, node r3 flagged — commit c3d4e5f6",
+      "Platform: Maintenance window request submitted for July 6 2026 at 02:00 UTC",
+      "Auth Team: Liam Torres confirmed auth-service resilient to 30s Redis failover"
+    ]
+  },
+  {
+    "id": "PROJ-162",
+    "title": "GDPR right-to-erasure deletion API",
+    "status": "in_progress",
+    "priority": "high",
+    "owner": "Keiko Tanaka",
+    "service": "platform",
+    "description": "Implement automated GDPR Article 17 right-to-erasure endpoint that cascades PII deletion across auth_db (user accounts, credentials), notif_db (preferences, delivery history), payments_db (PII fields only — transaction records exempt under 7-year financial retention per COMPLIANCE-001), and purges user activity data from Elasticsearch. Required before SOC2 Type II audit (September 2026). Manual DBA process is the fallback until this ships. Legal deadline for responding to individual requests: 30 days.",
+    "comments": [
+      "Keiko Tanaka: auth_db and notif_db deletion working in staging (commit b2c3d4e5)",
+      "Compliance: Manual DBA process handling 3–4 requests per month currently",
+      "Legal: Both PROJ-115 and PROJ-162 must ship before September SOC2 audit",
+      "payments team: Sarah Chen confirmed PII-only deletion exempts financial records"
+    ]
+  },
+  {
+    "id": "PROJ-167",
+    "title": "Payments-service 401 spike caused by upstream auth JWT regression (May 30)",
+    "status": "closed",
+    "priority": "high",
+    "owner": "Sarah Chen",
+    "service": "payments-service",
+    "description": "Payments-service saw ~12% 401 error rate from 13:32 to 14:00 UTC on May 30 (28-minute window). Root cause was upstream: auth-service v2.3.0 JWT TTL regression (PROJ-089) caused tokens to expire after 10 minutes. payments-service validates every inbound request via auth-service JWT check; when customer tokens expired, auth returned 401s and payments propagated them. Issue self-resolved when auth-service hotfix b7c1e44 was deployed at 14:00 UTC. No payment transactions were lost — only transient session failures. Mitigation: added token-refresh retry logic in commit f6a7b8c9.",
+    "comments": [
+      "Sarah Chen: No data loss confirmed, only auth validation errors",
+      "Liam Torres: auth-service hotfix b7c1e44 resolved the upstream cause at 14:00 UTC",
+      "SRE: Payments error rate back to baseline after 14:05 UTC",
+      "Sarah Chen: Defensive retry added in commit f6a7b8c9 to handle future auth transients"
+    ]
+  }
+]

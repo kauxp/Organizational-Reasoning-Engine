@@ -1,0 +1,10 @@
+server/res-env/
+server/chroma_db/
+server/scripts/chroma_db/
+server/reasoning.db
+server/.env
+**/__pycache__/
+*.pyc
+
+client/node_modules/
+client/dist/
